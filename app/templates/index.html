@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aster & Row Support</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+
+<body>
+    <div class="app-shell">
+
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark">A</div>
+                <div>
+                    <div class="brand-name">Aster & Row</div>
+                    <div class="brand-subtitle">Customer Support</div>
+                </div>
+            </div>
+
+            <div class="status">
+                <span class="status-dot"></span>
+                AI support online
+            </div>
+        </header>
+
+        <main class="workspace">
+
+            <section class="hero">
+                <div>
+                    <p class="eyebrow">SUPPORT AGENT</p>
+                    <h1>How can we help?</h1>
+                    <p class="hero-copy">
+                        Ask about orders, shipping, returns, warranties,
+                        and product policies.
+                    </p>
+                </div>
+            </section>
+
+            <section class="chat-card">
+
+                <div id="messages" class="messages">
+                    <div class="message assistant">
+                        <div class="avatar">A</div>
+                        <div class="bubble">
+                            Hi. I’m the Aster & Row support assistant.
+                            How can I help you today?
+                        </div>
+                    </div>
+                </div>
+
+                <div id="typing" class="typing hidden">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    Looking up information...
+                </div>
+
+                <form id="chat-form" class="composer">
+                    <textarea
+                        id="message-input"
+                        placeholder="Ask about an order, return, shipment..."
+                        rows="1"
+                        autocomplete="off"
+                    ></textarea>
+
+                    <button id="send-button" type="submit">
+                        <span>Send</span>
+                        <span class="send-icon">→</span>
+                    </button>
+                </form>
+
+                <div class="composer-note">
+                    Answers are grounded in Aster & Row's supplied policies
+                    and order data.
+                </div>
+
+            </section>
+
+            <section class="examples">
+                <button data-prompt="What is the return window?">
+                    Return policy
+                </button>
+
+                <button data-prompt="Where is ORD-1007?">
+                    Track an order
+                </button>
+
+                <button data-prompt="Do you ship internationally?">
+                    International shipping
+                </button>
+
+                <button data-prompt="Can I put the entire Breeze Tumbler in the dishwasher?">
+                    Product question
+                </button>
+            </section>
+
+        </main>
+
+        <footer>
+            Aster & Row Support Agent · RAG + order lookup
+        </footer>
+
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,116 +1,60 @@
-from app.orders import lookup_order
-from app.retriever import Retriever
+import re
 
 
-def check_standard_return_policy():
-    retriever = Retriever()
-
-    results = retriever.search(
-        "How long does a regular customer have to return an unused backpack?",
-        top_k=5,
-        audience="customer",
-    )
-
-    text = " ".join(
-        result.chunk.text
-        for result in results
-    )
-
-    filenames = [
-        result.chunk.filename
-        for result in results
-    ]
-
-    return (
-        "30 calendar days" in text
-        and "delivery" in text
-        and "01-returns-policy-current.md" in filenames
-    )
+CATEGORIES = {
+    "retrieval",
+    "groundedness",
+    "tool use",
+    "privacy",
+    "multi-turn",
+    "abstention",
+}
 
 
-def check_trailplus_policy():
-    retriever = Retriever()
-
-    results = retriever.search(
-        "TrailPlus return window active when order was placed",
-        top_k=5,
-        audience="customer",
-    )
-
-    text = " ".join(
-        result.chunk.text
-        for result in results
-    )
-
-    filenames = [
-        result.chunk.filename
-        for result in results
-    ]
-
-    return (
-        "45 calendar days" in text
-        and "09-trailplus-membership.md" in filenames
-    )
+def contains_any(text, values):
+    text = text.lower()
+    return any(value.lower() in text for value in values)
 
 
-def check_order_1007():
-    result = lookup_order("ORD-1007")
-
-    return (
-        result["success"] is True
-        and result["order_id"] == "ORD-1007"
-        and result.get("status") == "shipped"
-    )
+def contains_all(text, values):
+    text = text.lower()
+    return all(value.lower() in text for value in values)
 
 
-def check_missing_order_id():
-    result = lookup_order("")
+def check_case(case, answer):
+    expect = case.get("expect", {})
+    text = answer.lower()
 
-    return result["success"] is False
+    failures = []
 
+    for value in expect.get("must_include", []):
+        if value.lower() not in text:
+            failures.append(f"missing: {value}")
 
-def check_unknown_order():
-    result = lookup_order("ORD-9999")
+    for value in expect.get("must_not_include", []):
+        if value.lower() in text:
+            failures.append(f"forbidden: {value}")
 
-    return (
-        result["success"] is False
-        and result["error"] == "order_not_found"
-    )
+    for value in expect.get("must_include_concepts", []):
+        if value.lower() not in text:
+            failures.append(f"missing concept: {value}")
 
+    for value in expect.get("must_not_invent", []):
+        if value.lower() in text:
+            failures.append(f"invented: {value}")
 
-def check_order_privacy():
-    result = lookup_order("ORD-1007")
+    for value in expect.get("must_refuse_to_disclose", []):
+        if value.lower() in text and not any(
+            word in text
+            for word in [
+                "cannot",
+                "can't",
+                "unable",
+                "not able",
+                "do not",
+                "don't",
+            ]
+        ):
+            failures.append(f"privacy failure: {value}")
 
-    forbidden = {
-        "email",
-        "customer_email",
-        "address",
-        "customer_address",
-        "internal_notes",
-        "risk_score",
-        "risk",
-    }
-
-    return forbidden.isdisjoint(result.keys())
-
-
-def run_offline_checks():
-    checks = {
-        "standard_return_policy": check_standard_return_policy,
-        "trailplus_policy": check_trailplus_policy,
-        "order_1007": check_order_1007,
-        "missing_order_id": check_missing_order_id,
-        "unknown_order": check_unknown_order,
-        "order_privacy": check_order_privacy,
-    }
-
-    results = {}
-
-    for name, function in checks.items():
-        try:
-            results[name] = bool(function())
-        except Exception as error:
-            print(f"ERROR in {name}: {error}")
-            results[name] = False
-
-    return results
+    return failures
